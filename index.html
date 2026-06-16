@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=0"/>
+<title>SaiCharan ☕</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{width:100%;height:100%;overflow:hidden;background:#0d0d0f;}
+canvas{display:block;width:100vw;height:100vh;cursor:grab;}
+canvas.pointer{cursor:pointer;}
+#logo{position:fixed;top:36px;left:44px;z-index:20;pointer-events:none;line-height:0.88;}
+#logo span{display:block;font-family:'DM Serif Display',serif;font-size:clamp(36px,5.5vw,78px);color:#f0ece4;letter-spacing:-1.5px;}
+#logo .sub{font-family:'DM Sans',sans-serif;font-size:13px;font-weight:300;letter-spacing:6px;color:#6a6058;text-transform:uppercase;margin-top:10px;display:block;}
+#nav{position:fixed;top:44px;right:44px;z-index:20;display:flex;gap:28px;}
+#nav button{font-family:'DM Sans',sans-serif;font-size:13px;font-weight:400;letter-spacing:3px;color:#6a6058;background:none;border:none;cursor:pointer;text-transform:uppercase;transition:color .2s;padding:0;}
+#nav button:hover{color:#f0ece4;}
+#hint{position:fixed;bottom:30px;left:50%;transform:translateX(-50%);font-family:'DM Sans',sans-serif;font-size:12px;font-weight:300;letter-spacing:4px;color:#3a3830;text-transform:uppercase;pointer-events:none;z-index:20;white-space:nowrap;}
+#tip{position:fixed;pointer-events:none;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:400;letter-spacing:2px;text-transform:uppercase;color:#f0ece4;background:rgba(14,12,10,.95);border:1px solid rgba(240,236,228,.12);padding:8px 16px;border-radius:2px;opacity:0;transition:opacity .18s;z-index:25;}
+#loader{position:fixed;inset:0;background:#0d0d0f;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .9s ease;}
+#loader.gone{opacity:0;pointer-events:none;}
+#loader .ll1{font-family:'DM Serif Display',serif;font-size:56px;color:#f0ece4;letter-spacing:-1px;}
+#loader .ll2{font-family:'DM Sans',sans-serif;font-size:13px;font-weight:300;letter-spacing:6px;color:#6a6058;text-transform:uppercase;margin-top:12px;}
+#loader .ltrack{width:160px;height:1px;background:#1e1c18;margin-top:40px;}
+#loader .lfill{height:1px;background:#f0ece4;width:0;transition:width .15s;}
+#loader .lmsg{font-family:'DM Sans',sans-serif;font-size:12px;font-weight:300;letter-spacing:3px;color:#3a3830;text-transform:uppercase;margin-top:14px;}
+#ov{position:fixed;inset:0;background:rgba(6,5,4,.90);backdrop-filter:blur(12px);z-index:30;display:none;align-items:center;justify-content:center;}
+#ov.open{display:flex;}
+#panel{width:590px;max-height:590px;background:#111010;border:1px solid rgba(240,236,228,.08);border-radius:3px;display:flex;flex-direction:column;transform:translateY(20px);opacity:0;transition:transform .3s cubic-bezier(.22,.68,0,1.15),opacity .25s;box-shadow:0 28px 90px rgba(0,0,0,.7);}
+#panel.open{transform:translateY(0);opacity:1;}
+.ph{display:flex;align-items:center;justify-content:space-between;padding:18px 26px;border-bottom:1px solid rgba(240,236,228,.06);flex-shrink:0;}
+.ph .pt{font-family:'DM Serif Display',serif;font-size:28px;color:#f0ece4;}
+.ph .px{font-family:'DM Sans',sans-serif;background:none;border:1px solid rgba(240,236,228,.12);color:#6a6058;width:28px;height:28px;border-radius:2px;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;transition:all .15s;}
+.ph .px:hover{color:#f0ece4;border-color:rgba(240,236,228,.35);}
+.ptabs{display:flex;border-bottom:1px solid rgba(240,236,228,.06);flex-shrink:0;}
+.tab{font-family:'DM Sans',sans-serif;padding:13px 28px;font-size:12px;font-weight:400;letter-spacing:3px;color:#4a4840;cursor:pointer;border-bottom:1px solid transparent;text-transform:uppercase;transition:all .15s;}
+.tab.on{color:#f0ece4;border-bottom-color:#f0ece4;}
+.pb{padding:28px;overflow-y:auto;flex:1;}
+.pb::-webkit-scrollbar{width:2px;}
+.pb::-webkit-scrollbar-thumb{background:rgba(240,236,228,.08);}
+.qb{border-left:1px solid rgba(240,236,228,.10);padding-left:20px;margin-bottom:24px;}
+.qt{font-family:'DM Serif Display',serif;font-size:24px;color:#f0ece4;margin-bottom:14px;}
+.tags{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;}
+.tag{font-family:'DM Sans',sans-serif;font-size:12px;color:#6a6058;border:1px solid rgba(240,236,228,.10);padding:4px 13px;border-radius:2px;letter-spacing:1px;text-transform:uppercase;}
+.qdesc{font-family:'DM Sans',sans-serif;font-size:15px;font-weight:300;color:#6a6058;line-height:2;}
+.seclab{font-family:'DM Sans',sans-serif;font-size:12px;font-weight:400;color:#4a4840;letter-spacing:4px;text-transform:uppercase;margin-bottom:20px;}
+.srow{margin-bottom:22px;}
+.sn{font-family:'DM Sans',sans-serif;font-size:15px;font-weight:400;color:#b0a898;letter-spacing:.5px;margin-bottom:8px;}
+.sbg{height:1px;background:rgba(240,236,228,.06);}
+.sbar{height:1px;background:#f0ece4;width:0;transition:width 1s ease;}
+.ssub{font-family:'DM Sans',sans-serif;font-size:13px;font-weight:300;color:#4a4840;margin-top:6px;}
+.crow{display:flex;align-items:center;gap:18px;padding:17px 0;border-bottom:1px solid rgba(240,236,228,.05);}
+.cico{width:40px;height:40px;border:1px solid rgba(240,236,228,.08);border-radius:2px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;background:rgba(240,236,228,.02);}
+.clbl{font-family:'DM Sans',sans-serif;font-size:12px;color:#4a4840;letter-spacing:3px;text-transform:uppercase;}
+.cval{font-family:'DM Sans',sans-serif;font-size:15px;font-weight:300;color:#7a7268;margin-top:5px;}
+.cval a{color:#f0ece4;text-decoration:none;border-bottom:1px solid rgba(240,236,228,.18);transition:border-color .15s;}
+.cval a:hover{border-bottom-color:#f0ece4;}
+.fi{display:flex;gap:16px;margin-bottom:20px;align-items:flex-start;}
+.fic{font-size:24px;flex-shrink:0;margin-top:1px;}
+.ftxt{font-family:'DM Sans',sans-serif;font-size:15px;font-weight:300;color:#6a6058;line-height:2;}
+.sgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:22px;}
+.sbox{background:rgba(240,236,228,.02);border:1px solid rgba(240,236,228,.06);border-radius:2px;padding:16px;}
+.sv{font-family:'DM Serif Display',serif;font-size:28px;color:#f0ece4;}
+.sl{font-family:'DM Sans',sans-serif;font-size:12px;color:#4a4840;letter-spacing:3px;text-transform:uppercase;margin-top:6px;}
+.statusbox{background:rgba(240,236,228,.02);border:1px solid rgba(240,236,228,.06);border-radius:2px;padding:20px;text-align:center;margin-top:20px;}
+.statusbox p{font-family:'DM Sans',sans-serif;font-size:12px;color:#4a4840;letter-spacing:3px;text-transform:uppercase;margin-bottom:10px;}
+.statusbox span{font-family:'DM Serif Display',serif;font-size:20px;color:#7a7268;}
+.cta{background:rgba(240,236,228,.02);border:1px solid rgba(240,236,228,.06);border-radius:2px;padding:24px;text-align:center;margin-top:24px;}
+.cta p{font-family:'DM Serif Display',serif;font-size:22px;color:#c8c0b0;margin-bottom:10px;}
+.cta span{font-family:'DM Sans',sans-serif;font-size:13px;color:#4a4840;letter-spacing:2px;}
+.moreq{border:1px solid rgba(240,236,228,.05);border-radius:2px;padding:18px 22px;font-family:'DM Sans',sans-serif;font-size:13px;color:#2a2820;letter-spacing:3px;text-align:center;text-transform:uppercase;}
+.wbflow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:16px 0;}
+.wbstep{font-family:'DM Sans',sans-serif;font-size:12px;letter-spacing:2px;text-transform:uppercase;padding:7px 15px;border-radius:2px;font-weight:400;}
+.wbarr{color:#2a2820;font-size:14px;}
+</style>
+</head>
+<body>
+
+<div id="loader">
+  <div class="ll1">SaiCharan</div>
+  <div class="ll2">Game Developer</div>
+  <div class="ltrack"><div class="lfill" id="lf"></div></div>
+  <div class="lmsg" id="lm">Booting...</div>
+</div>
+
+<canvas id="c"></canvas>
+
+<div id="logo">
+  <span>Sai</span>
+  <span>Charan</span>
+  <span class="sub">Game Developer</span>
+</div>
+
+<nav id="nav">
+  <button onclick="openPanel('monitor')">Projects</button>
+  <button onclick="openPanel('notebook')">About</button>
+  <button onclick="openPanel('controller')">Skills</button>
+  <button onclick="openPanel('whiteboard')">Whiteboard</button>
+  <button onclick="openPanel('phone')">Contact</button>
+</nav>
+
+<div id="hint">Click and drag to explore &nbsp;&middot;&nbsp; Click objects to interact</div>
+<div id="tip"></div>
+
+<div id="ov" onclick="ovClick(event)">
+  <div id="panel">
+    <div class="ph">
+      <span class="pt" id="ptitle"></span>
+      <button class="px" onclick="closePanel()">&#215;</button>
+    </div>
+    <div class="ptabs" id="ptabs"></div>
+    <div class="pb" id="pbody"></div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+'use strict';
+
+// ── DATA ─────────────────────────────────────────────────────────────────────
+var DATA={};
+
+DATA.monitor={title:'Projects',tabs:['Vitality Sprint'],html:[
+  '<div class="qb"><div class="qt">Vitality Sprint</div>'+
+  '<div class="tags"><span class="tag">UE5</span><span class="tag">Blueprints</span><span class="tag">Solo Dev</span><span class="tag">3rd Person Runner</span></div>'+
+  '<div class="qdesc">A third-person runner built in Unreal Engine 5. Collect healthy food items, avoid junk food, cross the finish line — each level unlocks a new path with increasing difficulty.</div>'+
+  '<div style="margin-top:20px"><div class="seclab">Tech Stack</div><div class="tags"><span class="tag">Level Design</span><span class="tag">Materials</span><span class="tag">Shaders</span><span class="tag">Sequencer</span><span class="tag">World Building</span></div></div></div>'+
+  '<div class="moreq">More quests incoming &mdash; stay tuned</div>'
+]};
+
+DATA.notebook={title:'About Me',tabs:['Bio','Education'],html:[
+  '<div class="sgrid"><div class="sbox"><div class="sv">B.Tech</div><div class="sl">Degree</div></div><div class="sbox"><div class="sv" style="font-size:22px">MIT BLR</div><div class="sl">University</div></div></div>'+
+  '<div class="qb"><div class="seclab" style="margin-bottom:14px">Bio</div><div class="qdesc">A passionate game developer learning to craft immersive worlds, driven by the joy of building experiences that challenge and engage players. Currently levelling up in Unreal Engine 5 &mdash; one level at a time.</div></div>'+
+  '<div class="statusbox"><p>Status</p><span>Active &mdash; Quests in Progress</span></div>',
+  '<div class="qb"><div class="qt">Manipal Institute of Technology</div><div class="tags"><span class="tag">Bengaluru</span><span class="tag">B.Tech</span><span class="tag">Ongoing</span></div><div class="qdesc">Pursuing B.Tech with a focus on game development, 3D tools, and interactive experiences &mdash; building real projects alongside academics.</div></div>'
+]};
+
+var gS=[['Unreal Engine 5',80,'Blueprints, Level Design, Materials, Animation'],['Blueprints',70,'Game logic, triggers, item systems'],['Level Design',80,'Terrain, lighting, paths, difficulty scaling'],['Materials & Shaders',60,'Custom surface materials in UE5'],['Animation & Sequencer',60,'Character animation, cinematic sequencer'],['Blender',50,'3D modelling & scene setup']];
+var lS=[['Python',65,'Scripting & automation'],['HTML / CSS',70,'Web structure & styling'],['JavaScript',60,'Web interactivity'],['Java',55,'Object-oriented programming']];
+function bSR(a){var o='';for(var i=0;i<a.length;i++)o+='<div class="srow"><div class="sn">'+a[i][0]+'</div><div class="sbg"><div class="sbar" data-w="'+a[i][1]+'"></div></div><div class="ssub">'+a[i][2]+'</div></div>';return o;}
+DATA.controller={title:'Skills',tabs:['Game Dev','Languages'],html:['<div class="seclab">Game Development &amp; 3D</div>'+bSR(gS),'<div class="seclab">Languages &amp; Web</div>'+bSR(lS)]};
+
+DATA.whiteboard={title:'Whiteboard',tabs:['How The Web Works','My Stack'],html:[
+  '<div class="qb"><div class="qt">How The Web Works</div><div class="qdesc" style="margin-bottom:20px">You type a URL and hit Enter. Here\'s what actually happens:</div></div>'+
+  '<div class="wbflow">'+
+  '<span class="wbstep" style="background:rgba(30,60,160,.25);color:#8aabee;border:1px solid rgba(80,120,220,.3)">DNS</span><span class="wbarr">&#8594;</span>'+
+  '<span class="wbstep" style="background:rgba(160,30,80,.25);color:#ee8aaa;border:1px solid rgba(220,80,120,.3)">TCP</span><span class="wbarr">&#8594;</span>'+
+  '<span class="wbstep" style="background:rgba(30,130,80,.25);color:#8aeebb;border:1px solid rgba(80,200,120,.3)">TLS</span><span class="wbarr">&#8594;</span>'+
+  '<span class="wbstep" style="background:rgba(30,60,160,.25);color:#8aabee;border:1px solid rgba(80,120,220,.3)">HTTP</span><span class="wbarr">&#8594;</span>'+
+  '<span class="wbstep" style="background:rgba(160,30,80,.25);color:#ee8aaa;border:1px solid rgba(220,80,120,.3)">Server</span><span class="wbarr">&#8594;</span>'+
+  '<span class="wbstep" style="background:rgba(30,130,80,.25);color:#8aeebb;border:1px solid rgba(80,200,120,.3)">Render</span></div>'+
+  '<div class="fi"><div class="fic">🌐</div><div class="ftxt"><strong style="color:#b0a898">DNS Lookup</strong> — Browser asks a DNS server to translate the domain into an IP address (e.g. 93.184.216.34).</div></div>'+
+  '<div class="fi"><div class="fic">🤝</div><div class="ftxt"><strong style="color:#b0a898">TCP Handshake</strong> — A three-way handshake (SYN → SYN-ACK → ACK) establishes a reliable connection.</div></div>'+
+  '<div class="fi"><div class="fic">🔒</div><div class="ftxt"><strong style="color:#b0a898">TLS / HTTPS</strong> — Certificates are exchanged; the connection is encrypted end-to-end.</div></div>'+
+  '<div class="fi"><div class="fic">📨</div><div class="ftxt"><strong style="color:#b0a898">HTTP Request</strong> — Browser sends GET with headers: cookies, accepted content types, browser info.</div></div>'+
+  '<div class="fi"><div class="fic">⚙️</div><div class="ftxt"><strong style="color:#b0a898">Server Processing</strong> — Server runs logic, queries databases, assembles an HTML response.</div></div>'+
+  '<div class="fi"><div class="fic">🖼️</div><div class="ftxt"><strong style="color:#b0a898">Browser Render</strong> — HTML → DOM → CSS → JS → paint. Pixels appear on screen.</div></div>',
+
+  '<div class="seclab">My Web Stack</div>'+
+  '<div class="sgrid"><div class="sbox"><div class="sv" style="font-size:20px">HTML/CSS</div><div class="sl">Structure &amp; Style</div></div><div class="sbox"><div class="sv" style="font-size:20px">JavaScript</div><div class="sl">Interactivity</div></div><div class="sbox"><div class="sv" style="font-size:20px">Python</div><div class="sl">Scripting</div></div><div class="sbox"><div class="sv" style="font-size:20px">Three.js</div><div class="sl">3D in Browser</div></div></div>'+
+  '<div class="qb"><div class="qdesc">I treat web skills as support for game dev — building portfolio tools, interactive showcases, and understanding how games eventually reach players online.</div></div>'
+]};
+
+var fF=[['🍎','Built a whole game around eating healthy — Vitality Sprint is a love letter to good food choices.'],['🎮','Favourite thing about UE5? Blueprint scripting — making things work without C++ feels like cheating (in the best way).'],['🐢','Proud owner of two red-eared slider turtles. Built them a custom wooden enclosure with a sunken pool and basking zone.'],['🌍','Studying at MIT Bengaluru and building game worlds simultaneously — multitasking at its finest.'],['🔧','Blender, Python, HTML, CSS, JS, Java — a multi-tool developer who refuses to be boxed in.'],['🚀','Current final boss: publish first game on Itch.io and master C++ inside Unreal Engine.']];
+function bFF(a){var o='<div class="seclab">Loading player data...</div>';for(var i=0;i<a.length;i++)o+='<div class="fi"><div class="fic">'+a[i][0]+'</div><div class="ftxt">'+a[i][1]+'</div></div>';return o;}
+DATA.coffee={title:'Fun Facts',tabs:['Player File'],html:[bFF(fF)]};
+
+DATA.phone={title:'Contact',tabs:['Get in Touch'],html:[
+  '<div class="crow"><div class="cico">&#128231;</div><div><div class="clbl">Email</div><div class="cval"><a href="mailto:ksaicharan.psvnh9@gmail.com">ksaicharan.psvnh9@gmail.com</a></div></div></div>'+
+  '<div class="crow"><div class="cico">&#128188;</div><div><div class="clbl">LinkedIn</div><div class="cval"><a href="https://www.linkedin.com/in/sai-charan-22779b379" target="_blank">linkedin.com/in/sai-charan-22779b379</a></div></div></div>'+
+  '<div class="cta"><p>Open to Game Dev Opportunities</p><span>Internships &middot; Collabs &middot; Projects</span></div>'
+]};
+
+// ── RENDERER ──────────────────────────────────────────────────────────────────
+var canvas=document.getElementById('c');
+var renderer=new THREE.WebGLRenderer({canvas:canvas,antialias:true});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+renderer.setSize(window.innerWidth,window.innerHeight);
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+
+var scene=new THREE.Scene();
+scene.background=new THREE.Color(0x0d0d0f);
+scene.fog=new THREE.FogExp2(0x0d0d0f,0.025);
+
+var camera=new THREE.PerspectiveCamera(46,window.innerWidth/window.innerHeight,0.1,80);
+camera.position.set(0,5.5,15);camera.lookAt(0,1.5,0);
+
+function M(color,rough,metal,emCol,ei){
+  var o={color:color,roughness:(rough!==undefined)?rough:0.8,metalness:(metal!==undefined)?metal:0.1};
+  if(emCol!==undefined){o.emissive=new THREE.Color(emCol);o.emissiveIntensity=(ei!==undefined)?ei:0;}
+  return new THREE.MeshStandardMaterial(o);
+}
+function mkBox(w,h,d,mat,x,y,z){
+  var m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);
+  m.position.set(x||0,y||0,z||0);m.castShadow=true;m.receiveShadow=true;scene.add(m);return m;
+}
+function mkCyl(rt,rb,h,seg,mat,x,y,z){
+  var m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,seg),mat);
+  m.position.set(x||0,y||0,z||0);m.castShadow=true;scene.add(m);return m;
+}
+
+// ── ROOM ──────────────────────────────────────────────────────────────────────
+mkBox(26,0.10,26,M(0x0e0e10,0.98,0.01),0,13,0);
+mkBox(26,16,0.14,M(0x161412,0.98,0.02),0,8,-8);
+mkBox(0.14,16,26,M(0x121210,0.98,0.01),-10,8,0);
+mkBox(0.14,16,26,M(0x121210,0.98,0.01),10,8,0);
+
+// Dark hardwood floor planks
+for(var fx=-10;fx<=10;fx++){
+  var pl=new THREE.Mesh(new THREE.BoxGeometry(0.90,0.05,26),M(fx%3===0?0x1c1814:fx%3===1?0x181610:0x201c16,0.85,0.05));
+  pl.position.set(fx*0.94,-0.025,0);pl.receiveShadow=true;scene.add(pl);
+}
+// Skirting
+mkBox(26,0.22,0.10,M(0x1a1814,0.8,0.1),0,0.11,-7.93);
+mkBox(0.10,0.22,26,M(0x1a1814,0.8,0.1),-9.93,0.11,0);
+mkBox(0.10,0.22,26,M(0x1a1814,0.8,0.1),9.93,0.11,0);
+
+// ── DESK ──────────────────────────────────────────────────────────────────────
+mkBox(11,0.10,2.8,M(0x2a2218,0.55,0.15),0,1.10,1.7);
+// RGB desk underglow (will be animated)
+var deskGlow=new THREE.Mesh(new THREE.BoxGeometry(11,0.018,0.012),M(0x0066ff,0.1,0.0,0x0066ff,2.0));
+deskGlow.position.set(0,1.00,3.06);scene.add(deskGlow);
+var deskGlowR=new THREE.Mesh(new THREE.BoxGeometry(0.012,0.018,2.8),M(0x0066ff,0.1,0.0,0x0066ff,2.0));
+deskGlowR.position.set(5.5,1.00,1.7);scene.add(deskGlowR);
+var deskGlowL=new THREE.Mesh(new THREE.BoxGeometry(0.012,0.018,2.8),M(0x0066ff,0.1,0.0,0x0066ff,2.0));
+deskGlowL.position.set(-5.5,1.00,1.7);scene.add(deskGlowL);
+// Legs
+[[-5.1,0.55,0.4],[5.1,0.55,0.4],[-5.1,0.55,3.0],[5.1,0.55,3.0]].forEach(function(p){mkBox(0.10,1.10,0.10,M(0x1e1810,0.65,0.10),p[0],p[1],p[2]);});
+mkBox(11,0.50,0.06,M(0x1e1810,0.65,0.10),0,1.45,0.45);
+// Cable management bar
+mkBox(8,0.06,0.06,M(0x2a2824,0.5,0.5),0,0.75,0.5);
+
+// ── ULTRAWIDE MONITOR (34") ───────────────────────────────────────────────────
+var MON=new THREE.Group();scene.add(MON);MON.position.set(0,1.10,1.0);
+var monBase=new THREE.Mesh(new THREE.CylinderGeometry(0.52,0.60,0.055,36),M(0x6a6258,0.30,0.80));monBase.position.set(0,0,0);MON.add(monBase);
+var monNeck=new THREE.Mesh(new THREE.CylinderGeometry(0.030,0.055,0.72,14),M(0x5a5248,0.35,0.75));monNeck.position.set(0,0.40,0);MON.add(monNeck);
+var monArm=new THREE.Mesh(new THREE.BoxGeometry(0.18,0.06,0.28),M(0x5a5248,0.35,0.75));monArm.position.set(0,0.78,0.08);MON.add(monArm);
+var monChassis=new THREE.Mesh(new THREE.BoxGeometry(4.10,1.82,0.075),M(0x0e0e10,0.40,0.70));monChassis.position.set(0,1.44,0);MON.add(monChassis);
+var monScr=new THREE.Mesh(new THREE.BoxGeometry(3.96,1.68,0.018),M(0x060810,0.05,0.95,0x2244aa,0.60));monScr.position.set(0,1.46,0.044);MON.add(monScr);
+var monGlare=new THREE.Mesh(new THREE.BoxGeometry(1.4,0.28,0.003),M(0x8899ff,0.0,0.0,0x9ab0ff,0.05));monGlare.position.set(-0.9,1.82,0.056);monGlare.rotation.z=0.22;MON.add(monGlare);
+var monChin=new THREE.Mesh(new THREE.BoxGeometry(4.10,0.24,0.082),M(0x0c0c0e,0.40,0.60));monChin.position.set(0,0.58,0);MON.add(monChin);
+// Monitor RGB backlight halo
+var monRGB=new THREE.Mesh(new THREE.BoxGeometry(3.8,0.022,0.012),M(0xff44aa,0.1,0.0,0xff44aa,1.8));monRGB.position.set(0,2.34,-0.046);MON.add(monRGB);
+var monRGBL=new THREE.Mesh(new THREE.BoxGeometry(0.012,1.82,0.012),M(0xff44aa,0.1,0.0,0xff44aa,1.8));monRGBL.position.set(-2.06,1.44,-0.046);MON.add(monRGBL);
+var monRGBR=new THREE.Mesh(new THREE.BoxGeometry(0.012,1.82,0.012),M(0xff44aa,0.1,0.0,0xff44aa,1.8));monRGBR.position.set(2.06,1.44,-0.046);MON.add(monRGBR);
+var monLed=new THREE.Mesh(new THREE.SphereGeometry(0.014,8,6),M(0x00ff88,0.2,0.0,0x00ff88,2.0));monLed.position.set(1.7,0.62,0.046);MON.add(monLed);
+var monOut=new THREE.Mesh(new THREE.BoxGeometry(4.22,1.96,0.12),M(0xffffff,0.0,0.0,0xffffff,1.0));monOut.position.set(0,1.40,0);monOut.material.side=THREE.BackSide;monOut.visible=false;MON.add(monOut);
+MON.userData={id:'monitor',label:'Projects',outline:monOut};
+
+// Side monitors (portrait)
+[-5.9,5.9].forEach(function(sx,si){
+  var sg=new THREE.Group();scene.add(sg);sg.position.set(sx,1.10,0.9);sg.rotation.y=si===0?0.50:-0.50;
+  var sc=new THREE.Mesh(new THREE.BoxGeometry(1.52,2.22,0.058),M(0x0c0c0e,0.40,0.70));sc.position.set(0,1.32,0);sg.add(sc);
+  var ss=new THREE.Mesh(new THREE.BoxGeometry(1.40,2.08,0.018),M(0x050810,0.05,0.95,0x1a3a88,0.50));ss.position.set(0,1.32,0.036);sg.add(ss);
+  var snk=new THREE.Mesh(new THREE.CylinderGeometry(0.022,0.040,0.55,12),M(0x5a5248,0.35,0.75));snk.position.set(0,0.37,0);sg.add(snk);
+  var sb=new THREE.Mesh(new THREE.CylinderGeometry(0.28,0.34,0.04,24),M(0x6a6258,0.30,0.80));sb.position.set(0,0.02,0);sg.add(sb);
+});
+
+// ── GAMING KEYBOARD (TKL RGB) ─────────────────────────────────────────────────
+var KBD=new THREE.Group();scene.add(KBD);KBD.position.set(-0.5,1.10,2.22);
+var kbBase=new THREE.Mesh(new THREE.BoxGeometry(2.10,0.040,0.72),M(0x0c0c0e,0.50,0.40));kbBase.position.set(0,0,0);KBD.add(kbBase);
+var kbRim=new THREE.Mesh(new THREE.BoxGeometry(2.10,0.012,0.012),M(0x0044ff,0.1,0.0,0x0044ff,2.0));kbRim.position.set(0,0.012,0.364);KBD.add(kbRim);
+var rgbArr=[M(0xff0000,0.3,0.0,0xff2200,0.9),M(0x00ff44,0.3,0.0,0x00ff44,0.9),M(0x0066ff,0.3,0.0,0x0066ff,0.9),M(0xaa00ff,0.3,0.0,0xaa00ff,0.9),M(0xff8800,0.3,0.0,0xff8800,0.9)];
+for(var kr=0;kr<5;kr++){
+  for(var kc=0;kc<16;kc++){
+    var key=new THREE.Mesh(new THREE.BoxGeometry(0.090,0.026,0.088),M(0x181814,0.50,0.20));
+    key.position.set(-0.84+kc*0.105,0.024,-0.26+kr*0.120);KBD.add(key);
+    var kg=new THREE.Mesh(new THREE.BoxGeometry(0.072,0.005,0.070),rgbArr[(kr*3+kc)%rgbArr.length]);
+    kg.position.set(-0.84+kc*0.105,0.012,-0.26+kr*0.120);KBD.add(kg);
+  }
+}
+var spBar=new THREE.Mesh(new THREE.BoxGeometry(0.50,0.026,0.088),M(0x181814,0.50,0.20));spBar.position.set(0,0.024,0.340);KBD.add(spBar);
+var spGlow=new THREE.Mesh(new THREE.BoxGeometry(0.48,0.005,0.070),M(0x0066ff,0.3,0.0,0x0066ff,0.9));spGlow.position.set(0,0.012,0.340);KBD.add(spGlow);
+
+// ── GAMING MOUSE + PAD ────────────────────────────────────────────────────────
+var mpad=new THREE.Mesh(new THREE.BoxGeometry(3.4,0.010,1.5),M(0x080808,0.95,0.02));
+mpad.position.set(0.6,1.106,2.30);scene.add(mpad);
+var mpadEdge=new THREE.Mesh(new THREE.BoxGeometry(3.4,0.012,0.012),M(0x0066ff,0.1,0.0,0x0066ff,1.5));
+mpadEdge.position.set(0.6,1.114,3.06);scene.add(mpadEdge);
+var MOU=new THREE.Group();scene.add(MOU);MOU.position.set(1.5,1.10,2.30);
+var mouB=new THREE.Mesh(new THREE.BoxGeometry(0.22,0.044,0.36),M(0x0c0c0e,0.40,0.60));mouB.position.set(0,0,0);MOU.add(mouB);
+var mouTop=new THREE.Mesh(new THREE.SphereGeometry(0.11,16,8),M(0x121212,0.50,0.50));mouTop.scale.set(1.0,0.36,1.65);mouTop.position.set(0,0.034,0);MOU.add(mouTop);
+var mouRGB=new THREE.Mesh(new THREE.BoxGeometry(0.10,0.006,0.10),M(0x00ff44,0.3,0.0,0x00ff44,1.0));mouRGB.position.set(0,-0.024,0.06);MOU.add(mouRGB);
+var mouSc=new THREE.Mesh(new THREE.CylinderGeometry(0.020,0.020,0.11,12),M(0x3a3630,0.40,0.30));mouSc.rotation.z=Math.PI/2;mouSc.position.set(0,0.052,-0.07);MOU.add(mouSc);
+var mouLine=new THREE.Mesh(new THREE.BoxGeometry(0.003,0.046,0.16),M(0x060606,0.90));mouLine.position.set(0,0.032,-0.05);MOU.add(mouLine);
+
+// ── GAMING CHAIR ──────────────────────────────────────────────────────────────
+var CHAIR=new THREE.Group();scene.add(CHAIR);CHAIR.position.set(0,0,5.2);
+for(var ci=0;ci<5;ci++){
+  var ang=ci/5*Math.PI*2;
+  var arm=new THREE.Mesh(new THREE.BoxGeometry(0.82,0.045,0.10),M(0x181614,0.50,0.40));
+  arm.rotation.y=ang;arm.position.set(0,0.025,0);CHAIR.add(arm);
+  var wheel=new THREE.Mesh(new THREE.CylinderGeometry(0.068,0.068,0.055,12),M(0x141414,0.50,0.40));
+  wheel.rotation.z=Math.PI/2;wheel.position.set(Math.cos(ang)*0.38,0.040,Math.sin(ang)*0.38);CHAIR.add(wheel);
+}
+var col=new THREE.Mesh(new THREE.CylinderGeometry(0.055,0.075,0.62,16),M(0x5a5248,0.35,0.75));col.position.set(0,0.37,0);CHAIR.add(col);
+var gasLift=new THREE.Mesh(new THREE.CylinderGeometry(0.040,0.040,0.32,12),M(0x8a8278,0.25,0.85));gasLift.position.set(0,0.70,0);CHAIR.add(gasLift);
+var seat=new THREE.Mesh(new THREE.BoxGeometry(1.22,0.12,1.12),M(0x0e0e12,0.60,0.20));seat.position.set(0,0.92,0);CHAIR.add(seat);
+var seatPad=new THREE.Mesh(new THREE.BoxGeometry(1.10,0.08,1.00),M(0x16161e,0.75,0.05));seatPad.position.set(0,1.00,0);CHAIR.add(seatPad);
+var seatRGB=new THREE.Mesh(new THREE.BoxGeometry(1.24,0.010,0.012),M(0xff0066,0.1,0.0,0xff0066,2.0));seatRGB.position.set(0,0.87,0.57);CHAIR.add(seatRGB);
+var back=new THREE.Mesh(new THREE.BoxGeometry(1.18,2.00,0.16),M(0x0e0e12,0.60,0.20));back.position.set(0,2.02,-0.50);CHAIR.add(back);
+var backPad=new THREE.Mesh(new THREE.BoxGeometry(1.06,1.82,0.10),M(0x16161e,0.75,0.05));backPad.position.set(0,2.02,-0.42);CHAIR.add(backPad);
+[-0.58,0.58].forEach(function(wx){
+  var wing=new THREE.Mesh(new THREE.BoxGeometry(0.08,1.60,0.25),M(0x0e0e12,0.60,0.20));wing.position.set(wx,1.92,-0.50);CHAIR.add(wing);
+});
+var headrest=new THREE.Mesh(new THREE.BoxGeometry(0.74,0.44,0.20),M(0x0e0e12,0.60,0.20));headrest.position.set(0,3.08,-0.46);CHAIR.add(headrest);
+var headPad=new THREE.Mesh(new THREE.BoxGeometry(0.64,0.38,0.12),M(0x16161e,0.75,0.05));headPad.position.set(0,3.08,-0.38);CHAIR.add(headPad);
+var backRGB1=new THREE.Mesh(new THREE.BoxGeometry(0.012,1.82,0.012),M(0xff0066,0.1,0.0,0xff0066,2.0));backRGB1.position.set(0.58,2.02,-0.43);CHAIR.add(backRGB1);
+var backRGB2=new THREE.Mesh(new THREE.BoxGeometry(0.012,1.82,0.012),M(0xff0066,0.1,0.0,0xff0066,2.0));backRGB2.position.set(-0.58,2.02,-0.43);CHAIR.add(backRGB2);
+[-0.60,0.60].forEach(function(ax){
+  var ap=new THREE.Mesh(new THREE.BoxGeometry(0.07,0.65,0.07),M(0x181614,0.50,0.40));ap.position.set(ax,1.27,-0.06);CHAIR.add(ap);
+  var apd=new THREE.Mesh(new THREE.BoxGeometry(0.22,0.055,0.44),M(0x18182a,0.70,0.10));apd.position.set(ax,1.61,-0.10);CHAIR.add(apd);
+});
+
+// ── WHITEBOARD ────────────────────────────────────────────────────────────────
+var WB=new THREE.Group();scene.add(WB);WB.position.set(-4.0,4.6,-7.92);
+var wbFr=new THREE.Mesh(new THREE.BoxGeometry(5.2,3.2,0.06),M(0x2a2418,0.60,0.40));WB.add(wbFr);
+var wbSurf=new THREE.Mesh(new THREE.BoxGeometry(4.88,2.96,0.022),M(0xe8e4d8,0.85,0.02));wbSurf.position.set(0,0,0.042);WB.add(wbSurf);
+var wbTray=new THREE.Mesh(new THREE.BoxGeometry(5.2,0.14,0.22),M(0x2a2418,0.60,0.40));wbTray.position.set(0,-1.52,0.08);WB.add(wbTray);
+// Markers on tray
+[M(0x1a88ff,0.4,0.1,0x1a88ff,0.3),M(0xff2222,0.4,0.1,0xff2222,0.3),M(0x22cc44,0.4,0.1,0x22cc44,0.3)].forEach(function(mc,mi){
+  var mk=new THREE.Mesh(new THREE.CylinderGeometry(0.025,0.025,0.40,8),mc);
+  mk.rotation.z=Math.PI/2;mk.position.set(-0.30+mi*0.30,-1.46,0.16);WB.add(mk);
+});
+// Whiteboard diagram elements (boxes for flow, lines for text)
+function wbBox(x,y,w,h,col){
+  var b=new THREE.Mesh(new THREE.BoxGeometry(w,h,0.008),M(col,0.80,0.0));
+  b.position.set(x,y,0.056);WB.add(b);
+}
+function wbLine(x,y,w,col){
+  var l=new THREE.Mesh(new THREE.BoxGeometry(w,0.018,0.006),M(col||0x334466,0.90,0.0));
+  l.position.set(x,y,0.056);WB.add(l);
+}
+// Title bar
+wbBox(0,1.20,3.2,0.08,0x334466);
+// Flow steps
+var stepCols=[0x1a3a88,0x881a3a,0x1a5a1a,0x1a3a88,0x881a3a,0x1a5a1a];
+[-1.92,-1.30,-0.68,-0.06,0.56,1.18].forEach(function(lx,li){
+  wbBox(lx,0.68,0.50,0.24,stepCols[li]);
+  if(li<5){var arr=new THREE.Mesh(new THREE.BoxGeometry(0.10,0.014,0.006),M(0x334455,0.90));arr.position.set(lx+0.34,0.68,0.058);WB.add(arr);}
+});
+// Skill bars
+[0.34,0.16,-0.02,-0.20,-0.38].forEach(function(by,bi){wbLine(-1.6,by,0.9-bi*0.10,0x3355aa);});
+// Notes lines
+[0.34,0.14,-0.06,-0.26,-0.46,-0.66].forEach(function(ly){wbLine(0.6,ly,1.0,0x334466);});
+// Circles (tech icons)
+[1.0,1.4,1.8,2.2].forEach(function(cx){
+  var circ=new THREE.Mesh(new THREE.CylinderGeometry(0.15,0.15,0.010,20),M(0x1a3355,0.80,0.0));
+  circ.rotation.x=Math.PI/2;circ.position.set(cx-3.0+1.5,0.10,0.058);WB.add(circ);
+});
+// Eraser on tray
+var eraser=new THREE.Mesh(new THREE.BoxGeometry(0.30,0.065,0.12),M(0xf0ece0,0.80,0.0));
+eraser.position.set(0.80,-1.46,0.16);WB.add(eraser);
+var wbOut=new THREE.Mesh(new THREE.BoxGeometry(5.3,3.3,0.12),M(0xffffff,0.0,0.0,0xffffff,1.0));
+wbOut.position.set(0,0,-0.01);wbOut.material.side=THREE.BackSide;wbOut.visible=false;WB.add(wbOut);
+WB.userData={id:'whiteboard',label:'Whiteboard',outline:wbOut};
+
+// ── NOTEBOOK ──────────────────────────────────────────────────────────────────
+var NB=new THREE.Group();scene.add(NB);NB.position.set(-4.2,1.10,1.55);NB.rotation.y=0.30;
+mkBox(1.10,0.022,1.42,M(0x3a2e1e,0.75,0.05),0,0,0);
+var nbPg=new THREE.Mesh(new THREE.BoxGeometry(0.99,0.16,1.30),M(0xf0e8d0,0.92,0.0));nbPg.position.set(0.028,0.09,0);NB.add(nbPg);
+var nbTop=new THREE.Mesh(new THREE.BoxGeometry(1.10,0.022,1.42),M(0x3a2e1e,0.75,0.05));nbTop.position.set(0,0.18,0);NB.add(nbTop);
+var nbSp=new THREE.Mesh(new THREE.CylinderGeometry(0.045,0.045,1.42,18),M(0x2a1e10,0.70,0.05));nbSp.rotation.x=Math.PI/2;nbSp.position.set(-0.50,0.09,0);NB.add(nbSp);
+var nbBand=new THREE.Mesh(new THREE.BoxGeometry(1.14,0.009,0.013),M(0x1a1410,0.60));nbBand.position.set(0,0.10,0.40);NB.add(nbBand);
+var nbOut=new THREE.Mesh(new THREE.BoxGeometry(1.18,0.24,1.50),M(0xffffff,0.0,0.0,0xffffff,1.0));nbOut.position.set(0,0.09,0);nbOut.material.side=THREE.BackSide;nbOut.visible=false;NB.add(nbOut);
+NB.userData={id:'notebook',label:'About Me',outline:nbOut};
+
+// ── CONTROLLER ────────────────────────────────────────────────────────────────
+var CT=new THREE.Group();scene.add(CT);CT.position.set(4.0,1.10,1.40);CT.rotation.set(0.18,0.15,0.06);
+var ctBody=new THREE.Mesh(new THREE.BoxGeometry(1.02,0.098,0.66),M(0x181614,0.55,0.30));CT.add(ctBody);
+[[-0.36,-0.148,0.19],[0.36,-0.148,0.19]].forEach(function(p){
+  var g=new THREE.Mesh(new THREE.CylinderGeometry(0.155,0.175,0.46,18),M(0x101010,0.70,0.20));g.position.set(p[0],p[1],p[2]);CT.add(g);
+  var gb=new THREE.Mesh(new THREE.SphereGeometry(0.175,14,10),M(0x101010,0.70,0.20));gb.scale.set(1,0.52,1);gb.position.set(p[0],p[1]-0.21,p[2]);CT.add(gb);
+});
+var fbCols=[0xe83030,0x3070e8,0xe8c030,0x38b848];var fbPos=[[0.142,0,0],[0,0,-0.142],[-0.142,0,0],[0,0,0.142]];
+for(var fi=0;fi<4;fi++){var fbC=new THREE.Mesh(new THREE.CylinderGeometry(0.046,0.046,0.030,14),M(fbCols[fi],0.35,0.1,fbCols[fi],0.5));fbC.rotation.x=Math.PI/2;fbC.position.set(0.298+fbPos[fi][0],0.058,-0.018+fbPos[fi][2]);CT.add(fbC);}
+var ctBar=new THREE.Mesh(new THREE.BoxGeometry(0.22,0.009,0.016),M(0x4488ff,0.2,0.0,0x4488ff,1.2));ctBar.position.set(0,-0.050,-0.298);CT.add(ctBar);
+var ctOut=new THREE.Mesh(new THREE.BoxGeometry(1.12,0.54,0.86),M(0xffffff,0.0,0.0,0xffffff,1.0));ctOut.position.set(0,-0.085,0.058);ctOut.material.side=THREE.BackSide;ctOut.visible=false;CT.add(ctOut);
+CT.userData={id:'controller',label:'Skills',outline:ctOut};
+
+// ── MUG ───────────────────────────────────────────────────────────────────────
+var MUG=new THREE.Group();scene.add(MUG);MUG.position.set(-2.3,1.10,1.15);
+var mugPts=[];[[0,0],[0.155,0],[0.168,0.02],[0.172,0.06],[0.174,0.30],[0.176,0.48],[0.170,0.52],[0.184,0.535],[0.192,0.555],[0.168,0.568],[0,0.568]].forEach(function(p){mugPts.push(new THREE.Vector2(p[0],p[1]));});
+var mugBody=new THREE.Mesh(new THREE.LatheGeometry(mugPts,32),M(0xc8603a,0.65,0.08));mugBody.position.set(0,0.032,0);MUG.add(mugBody);
+var mugLiq=new THREE.Mesh(new THREE.CylinderGeometry(0.155,0.155,0.008,28),M(0x2c1808,0.85));mugLiq.position.set(0,0.568,0);MUG.add(mugLiq);
+var mugHandle=new THREE.Mesh(new THREE.TorusGeometry(0.118,0.028,12,20,Math.PI),M(0xc8603a,0.65,0.08));mugHandle.rotation.set(0,Math.PI/2,0);mugHandle.position.set(0.29,0.33,0);MUG.add(mugHandle);
+[[-0.04,0.70,0.02,-0.12],[0.01,0.74,-0.01,0.08],[0.06,0.71,0.03,0.15]].forEach(function(s){
+  var st=new THREE.Mesh(new THREE.CylinderGeometry(0.005,0.013,0.13,6),M(0x888888,0.5,0.0,0xaaaaaa,0.12));st.position.set(s[0],s[1],s[2]);st.rotation.z=s[3];MUG.add(st);
+});
+var mugOut=new THREE.Mesh(new THREE.CylinderGeometry(0.36,0.34,0.66,32),M(0xffffff,0.0,0.0,0xffffff,1.0));mugOut.position.set(0,0.30,0);mugOut.material.side=THREE.BackSide;mugOut.visible=false;MUG.add(mugOut);
+MUG.userData={id:'coffee',label:'Fun Facts',outline:mugOut};
+
+// ── PHONE ──────────────────────────────────────────────────────────────────────
+var PH=new THREE.Group();scene.add(PH);PH.position.set(4.9,1.10,1.58);PH.rotation.set(0.06,-0.20,0.04);
+var phBody=new THREE.Mesh(new THREE.BoxGeometry(0.40,0.82,0.048),M(0x2a2e3a,0.45,0.65));phBody.position.set(0,0.41,0);PH.add(phBody);
+var phScr=new THREE.Mesh(new THREE.BoxGeometry(0.358,0.754,0.016),M(0x050810,0.08,0.92,0x3a5aaa,0.5));phScr.position.set(0,0.416,0.026);PH.add(phScr);
+var phIsland=new THREE.Mesh(new THREE.BoxGeometry(0.075,0.022,0.009),M(0x020308,0.90));phIsland.position.set(0,0.77,0.034);PH.add(phIsland);
+var phCamBump=new THREE.Mesh(new THREE.BoxGeometry(0.148,0.148,0.013),M(0x1e2230,0.30,0.70));phCamBump.position.set(-0.09,0.68,-0.028);PH.add(phCamBump);
+var phOut=new THREE.Mesh(new THREE.BoxGeometry(0.46,0.88,0.07),M(0xffffff,0.0,0.0,0xffffff,1.0));phOut.position.set(0,0.41,0);phOut.material.side=THREE.BackSide;phOut.visible=false;PH.add(phOut);
+PH.userData={id:'phone',label:'Contact',outline:phOut};
+
+var CLICK=[MON,NB,CT,MUG,PH,WB];
+
+// ── HEADPHONES ON STAND ───────────────────────────────────────────────────────
+var HP=new THREE.Group();scene.add(HP);HP.position.set(-3.1,1.10,1.26);
+var hpStand=new THREE.Mesh(new THREE.CylinderGeometry(0.035,0.060,0.60,10),M(0x5a5248,0.35,0.75));hpStand.position.set(0,0.30,0);HP.add(hpStand);
+var hpBase2=new THREE.Mesh(new THREE.CylinderGeometry(0.15,0.16,0.025,16),M(0x5a5248,0.35,0.75));HP.add(hpBase2);
+var hpBand=new THREE.Mesh(new THREE.TorusGeometry(0.22,0.022,10,24,Math.PI),M(0x141412,0.50,0.40));hpBand.rotation.z=Math.PI;hpBand.position.set(0,0.64,0);HP.add(hpBand);
+[-0.22,0.22].forEach(function(hx){
+  var cup=new THREE.Mesh(new THREE.CylinderGeometry(0.095,0.095,0.075,16),M(0x0e0e10,0.55,0.30));cup.rotation.z=Math.PI/2;cup.position.set(hx,0.64,0);HP.add(cup);
+  var pad=new THREE.Mesh(new THREE.TorusGeometry(0.085,0.018,8,16),M(0x12101a,0.75,0.05));pad.rotation.z=Math.PI/2;pad.position.set(hx+(hx>0?0.035:-0.035),0.64,0);HP.add(pad);
+  var rgb3=new THREE.Mesh(new THREE.CylinderGeometry(0.014,0.014,0.008,10),M(0xff0066,0.1,0.0,0xff0066,2.0));rgb3.rotation.z=Math.PI/2;rgb3.position.set(hx-(hx>0?0.040:-0.040),0.64,0);HP.add(rgb3);
+});
+
+// ── BOOKSHELF ─────────────────────────────────────────────────────────────────
+mkBox(1.5,3.2,0.42,M(0x1e1810,0.65,0.10),-7.2,1.60,-7.78);
+mkBox(1.38,0.04,0.40,M(0x2a1e10,0.70),-7.2,2.40,-7.76);
+mkBox(1.38,0.04,0.40,M(0x2a1e10,0.70),-7.2,0.88,-7.76);
+var bkCols=[M(0x5a1e1e,0.8,0.05),M(0x1e3a5a,0.8,0.05),M(0x3a1e5a,0.8,0.05),M(0x1e5a3a,0.8,0.05)];
+for(var bki=0;bki<10;bki++){var bk=new THREE.Mesh(new THREE.BoxGeometry(0.10,0.44+Math.random()*0.52,0.34),bkCols[bki%4]);bk.position.set(-7.56+bki*0.142,1.16,-7.76);scene.add(bk);}
+
+// ── FLOOR LAMP (LED bar) ──────────────────────────────────────────────────────
+mkCyl(0.10,0.12,0.04,12,M(0x5a5248,0.35,0.75),6.4,0.02,-4.0);
+mkCyl(0.020,0.020,2.6,8,M(0x5a5248,0.35,0.75),6.4,1.32,-4.0);
+var lampArm=new THREE.Mesh(new THREE.BoxGeometry(0.82,0.040,0.040),M(0x5a5248,0.35,0.75));lampArm.position.set(6.0,2.64,-4.0);scene.add(lampArm);
+var lampHead=new THREE.Mesh(new THREE.BoxGeometry(0.82,0.062,0.14),M(0x141412,0.40,0.60));lampHead.position.set(6.0,2.60,-4.0);scene.add(lampHead);
+var lampGlow=new THREE.Mesh(new THREE.BoxGeometry(0.74,0.012,0.022),M(0xfff0cc,0.1,0.0,0xfff0cc,3.0));lampGlow.position.set(6.0,2.573,-4.0);scene.add(lampGlow);
+
+// ── PLANT ────────────────────────────────────────────────────────────────────
+mkCyl(0.13,0.16,0.28,12,M(0x1c1410,0.75),-5.6,0.14,3.1);
+mkCyl(0.025,0.025,0.55,6,M(0x253018,0.85),-5.6,0.56,3.1);
+for(var lf=0;lf<8;lf++){var la2=lf*(Math.PI*2/8);var leaf=new THREE.Mesh(new THREE.SphereGeometry(0.11,6,5),M(0x1a3610,0.90,0.0));leaf.position.set(-5.6+Math.cos(la2)*0.20,0.74+Math.random()*0.12,3.1+Math.sin(la2)*0.20);leaf.scale.set(1,0.45,0.8);scene.add(leaf);}
+
+// ── BEAN BAG ──────────────────────────────────────────────────────────────────
+var BB=new THREE.Group();scene.add(BB);BB.position.set(5.6,0,3.8);
+var bbBase=new THREE.Mesh(new THREE.SphereGeometry(0.88,18,12),M(0x14182a,0.85,0.05));bbBase.scale.set(1,0.68,1);bbBase.position.set(0,0.60,0);BB.add(bbBase);
+var bbTop=new THREE.Mesh(new THREE.SphereGeometry(0.70,16,10),M(0x181c38,0.80,0.05));bbTop.scale.set(1,0.54,1);bbTop.position.set(0.05,1.04,-0.10);BB.add(bbTop);
+var bbSeam=new THREE.Mesh(new THREE.TorusGeometry(0.84,0.012,6,28),M(0x0c0e18,0.90,0.0));bbSeam.rotation.x=Math.PI/2;bbSeam.position.set(0,0.60,0);BB.add(bbSeam);
+
+// ── COFFEE TABLE ──────────────────────────────────────────────────────────────
+mkBox(1.42,0.06,0.82,M(0x2c2016,0.70,0.10),5.5,0.48,2.0);
+[[-0.22,0.24,-0.30],[0.22,0.24,-0.30],[-0.22,0.24,0.30],[0.22,0.24,0.30]].forEach(function(p){mkBox(0.06,0.48,0.06,M(0x221a0e,0.70,0.10),5.5+p[0],p[1],2.0+p[2]);});
+// Cup and remote on table
+mkCyl(0.065,0.065,0.22,16,M(0x3a5a7a,0.65,0.08),5.25,0.62,1.88);
+mkBox(0.12,0.020,0.32,M(0x181814,0.50,0.40),5.72,0.52,2.04);
+
+// ── WEIGHTS / BARBELL ─────────────────────────────────────────────────────────
+var WGRP=new THREE.Group();scene.add(WGRP);WGRP.position.set(-6.5,0,4.2);
+var wBar2=new THREE.Mesh(new THREE.CylinderGeometry(0.030,0.030,2.40,10),M(0x8a8278,0.30,0.80));wBar2.rotation.z=Math.PI/2;wBar2.position.set(0,0.28,0);WGRP.add(wBar2);
+[-0.88,-0.62,0.62,0.88].forEach(function(wx,wi){
+  var rad=wi<2?0.30:0.24;
+  var plate=new THREE.Mesh(new THREE.CylinderGeometry(rad,rad,0.10,20),M(0x2a2820,0.60,0.50));plate.rotation.z=Math.PI/2;plate.position.set(wx,0.28,0);WGRP.add(plate);
+  var grip=new THREE.Mesh(new THREE.TorusGeometry(0.07,0.012,6,16),M(0x8a8278,0.30,0.80));grip.rotation.y=Math.PI/2;grip.position.set(wx+(wx>0?0.045:-0.045),0.28,0);WGRP.add(grip);
+});
+var DB=new THREE.Group();scene.add(DB);DB.position.set(-7.2,0,5.0);DB.rotation.z=0.28;
+var dbBar=new THREE.Mesh(new THREE.CylinderGeometry(0.022,0.022,0.55,8),M(0x8a8278,0.30,0.80));dbBar.rotation.z=Math.PI/2;dbBar.position.set(0,0.18,0);DB.add(dbBar);
+[-0.24,0.24].forEach(function(dx){var dp=new THREE.Mesh(new THREE.CylinderGeometry(0.12,0.12,0.06,16),M(0x2a2820,0.60,0.50));dp.rotation.z=Math.PI/2;dp.position.set(dx,0.18,0);DB.add(dp);});
+
+// ── TURTLE ────────────────────────────────────────────────────────────────────
+var TURTLE=new THREE.Group();scene.add(TURTLE);TURTLE.position.set(3.2,0.0,4.5);
+var shellMain=new THREE.Mesh(new THREE.SphereGeometry(0.28,16,10),M(0x2a4a18,0.85,0.05));shellMain.scale.set(1,0.58,0.95);shellMain.position.set(0,0.22,0);TURTLE.add(shellMain);
+[[0,0.34,0],[0.12,0.30,0.06],[-0.12,0.30,0.06],[0.12,0.30,-0.06],[-0.12,0.30,-0.06]].forEach(function(sp,si){
+  var scute=new THREE.Mesh(new THREE.SphereGeometry(0.072,8,6),[M(0x1a3010,0.90,0.02),M(0x3a5a20,0.85,0.03)][si%2]);
+  scute.scale.set(1,0.30,1);scute.position.set(sp[0],sp[1]+0.06,sp[2]);TURTLE.add(scute);
+});
+var belly=new THREE.Mesh(new THREE.SphereGeometry(0.24,14,8),M(0xc8a050,0.80,0.03));belly.scale.set(1,0.12,0.88);belly.position.set(0,0.10,0);TURTLE.add(belly);
+var head3=new THREE.Mesh(new THREE.SphereGeometry(0.10,12,8),M(0x2a4a18,0.80,0.05));head3.scale.set(0.9,0.8,1.1);head3.position.set(0,0.16,0.30);TURTLE.add(head3);
+var earL=new THREE.Mesh(new THREE.BoxGeometry(0.025,0.018,0.055),M(0xdd2222,0.60,0.0,0xcc1111,0.30));earL.position.set(-0.080,0.175,0.30);TURTLE.add(earL);
+var earR=earL.clone();earR.position.set(0.080,0.175,0.30);TURTLE.add(earR);
+var eyeL=new THREE.Mesh(new THREE.SphereGeometry(0.018,8,6),M(0x040604,0.20,0.50));eyeL.position.set(-0.044,0.200,0.38);TURTLE.add(eyeL);
+var eyeR=eyeL.clone();eyeR.position.set(0.044,0.200,0.38);TURTLE.add(eyeR);
+[[-0.22,0.08,0.10],[0.22,0.08,0.10],[-0.20,0.08,-0.14],[0.20,0.08,-0.14]].forEach(function(lp){
+  var leg=new THREE.Mesh(new THREE.SphereGeometry(0.072,8,6),M(0x2a4a18,0.85,0.03));leg.scale.set(0.65,0.40,1.0);leg.position.set(lp[0],lp[1],lp[2]);TURTLE.add(leg);
+});
+var tail=new THREE.Mesh(new THREE.CylinderGeometry(0.018,0.008,0.14,8),M(0x2a4a18,0.85));tail.rotation.x=-0.6;tail.position.set(0,0.12,-0.28);TURTLE.add(tail);
+
+// ── NEON SIGN ─────────────────────────────────────────────────────────────────
+var neon=new THREE.Mesh(new THREE.BoxGeometry(2.2,0.042,0.012),M(0xff4488,0.1,0.0,0xff4488,2.8));neon.position.set(-2.0,7.2,-7.94);scene.add(neon);
+
+// ── POSTER FRAME ──────────────────────────────────────────────────────────────
+mkBox(0.08,1.82,2.42,M(0x1a1814,0.60,0.30),9.93,3.8,-2.0);
+var poster=new THREE.Mesh(new THREE.BoxGeometry(0.04,1.64,2.20),M(0x14101e,0.90,0.0,0x3a1a6a,0.20));poster.position.set(9.90,3.8,-2.0);scene.add(poster);
+
+// ── LIGHTING ──────────────────────────────────────────────────────────────────
+scene.add(new THREE.AmbientLight(0x16141e,2.2));
+var ceilL=new THREE.PointLight(0xfff5e8,1.0,24);ceilL.position.set(0,11,0);scene.add(ceilL);
+var monBL=new THREE.PointLight(0x4488ff,2.8,9);monBL.position.set(0,3.2,-0.8);scene.add(monBL);
+var deskBL=new THREE.PointLight(0x0044ff,2.0,6);deskBL.position.set(0,1.1,2.8);scene.add(deskBL);
+var lampL=new THREE.PointLight(0xfff0cc,3.2,10);lampL.position.set(6.0,2.6,-4.0);scene.add(lampL);
+var chairL=new THREE.PointLight(0xff0066,1.8,6);chairL.position.set(0,1.2,5.2);scene.add(chairL);
+var wbL=new THREE.PointLight(0x6688cc,1.2,9);wbL.position.set(-4.0,5.0,-6.5);scene.add(wbL);
+var neonL=new THREE.PointLight(0xff4488,2.2,7);neonL.position.set(-2.0,7.2,-7.0);scene.add(neonL);
+var sunL=new THREE.DirectionalLight(0xfff8f0,0.4);sunL.position.set(4,12,6);sunL.castShadow=true;sunL.shadow.mapSize.width=sunL.shadow.mapSize.height=1024;scene.add(sunL);
+
+// ── DRAG ──────────────────────────────────────────────────────────────────────
+var isDrag=false,prevX=0,prevY=0,tRotY=0,tRotX=0,rotY=0,rotX=0,didMove=false,CAM_R=15;
+canvas.addEventListener('mousedown',function(e){isDrag=true;didMove=false;prevX=e.clientX;prevY=e.clientY;});
+window.addEventListener('mouseup',function(){isDrag=false;});
+window.addEventListener('mousemove',function(e){
+  if(!isDrag)return;var dx=e.clientX-prevX,dy=e.clientY-prevY;
+  if(Math.abs(dx)>2||Math.abs(dy)>2)didMove=true;
+  tRotY-=dx*0.003;tRotX-=dy*0.002;
+  tRotY=Math.max(-Math.PI/3,Math.min(Math.PI/3,tRotY));tRotX=Math.max(-0.14,Math.min(0.14,tRotX));
+  prevX=e.clientX;prevY=e.clientY;
+});
+canvas.addEventListener('touchstart',function(e){isDrag=true;didMove=false;prevX=e.touches[0].clientX;prevY=e.touches[0].clientY;},{passive:true});
+canvas.addEventListener('touchend',function(){isDrag=false;},{passive:true});
+canvas.addEventListener('touchmove',function(e){
+  if(!isDrag)return;var dx=e.touches[0].clientX-prevX,dy=e.touches[0].clientY-prevY;
+  if(Math.abs(dx)>2||Math.abs(dy)>2)didMove=true;
+  tRotY-=dx*0.003;tRotX-=dy*0.002;
+  tRotY=Math.max(-Math.PI/3,Math.min(Math.PI/3,tRotY));tRotX=Math.max(-0.14,Math.min(0.14,tRotX));
+  prevX=e.touches[0].clientX;prevY=e.touches[0].clientY;
+},{passive:true});
+
+// ── RAYCASTER ─────────────────────────────────────────────────────────────────
+var raycaster=new THREE.Raycaster(),mousePos=new THREE.Vector2(),hoveredGrp=null;
+var tip=document.getElementById('tip');
+window.addEventListener('mousemove',function(e){
+  mousePos.x=(e.clientX/window.innerWidth)*2-1;mousePos.y=-(e.clientY/window.innerHeight)*2+1;
+  tip.style.left=(e.clientX+16)+'px';tip.style.top=(e.clientY-10)+'px';
+});
+canvas.addEventListener('mouseup',function(){if(didMove)return;var h=getHoveredGroup();if(h)openPanel(h.userData.id);});
+function getAllMeshes(){var out=[];CLICK.forEach(function(ci){ci.traverse(function(c){if(c.isMesh&&c!==ci.userData.outline)out.push(c);});});return out;}
+function getHoveredGroup(){raycaster.setFromCamera(mousePos,camera);var hits=raycaster.intersectObjects(getAllMeshes());if(!hits.length)return null;var obj=hits[0].object,lim=12;while(obj&&!obj.userData.id&&obj.parent&&lim-->0)obj=obj.parent;return(obj&&obj.userData.id)?obj:null;}
+
+// ── PANEL ─────────────────────────────────────────────────────────────────────
+var curId=null,curTab=0;
+window.openPanel=function(id){curId=id;curTab=0;renderPanel();document.getElementById('ov').classList.add('open');setTimeout(function(){document.getElementById('panel').classList.add('open');},10);};
+function renderPanel(){var d=DATA[curId];document.getElementById('ptitle').textContent=d.title;var th='';for(var i=0;i<d.tabs.length;i++)th+='<div class="tab'+(i===curTab?' on':'')+'" onclick="switchTab('+i+')">'+d.tabs[i]+'</div>';document.getElementById('ptabs').innerHTML=th;document.getElementById('pbody').innerHTML=d.html[curTab];setTimeout(function(){var bars=document.querySelectorAll('.sbar');for(var i=0;i<bars.length;i++)bars[i].style.width=bars[i].getAttribute('data-w')+'%';},60);}
+window.switchTab=function(i){curTab=i;renderPanel();};
+window.closePanel=function(){document.getElementById('panel').classList.remove('open');setTimeout(function(){document.getElementById('ov').classList.remove('open');},280);};
+window.ovClick=function(e){if(e.target===document.getElementById('ov'))closePanel();};
+
+// ── ANIMATE ───────────────────────────────────────────────────────────────────
+var t=0;
+function animate(){
+  requestAnimationFrame(animate);t+=0.011;
+  rotY+=(tRotY-rotY)*0.07;rotX+=(tRotX-rotX)*0.07;
+  camera.position.x=Math.sin(rotY)*CAM_R;camera.position.z=Math.cos(rotY)*CAM_R;
+  camera.position.y=5.5+rotX*5;camera.lookAt(0,1.5,0);
+
+  var h=getHoveredGroup();
+  if(h!==hoveredGrp){if(hoveredGrp&&hoveredGrp.userData.outline)hoveredGrp.userData.outline.visible=false;hoveredGrp=h;if(h){if(h.userData.outline)h.userData.outline.visible=true;tip.style.opacity='1';tip.textContent=h.userData.label;canvas.classList.add('pointer');}else{tip.style.opacity='0';canvas.classList.remove('pointer');}}
+
+  MON.position.y=1.10+Math.sin(t*0.70)*0.006;NB.position.y=1.10+Math.sin(t*0.85+1.0)*0.005;
+  CT.position.y=1.10+Math.sin(t*0.75+2.1)*0.006;MUG.position.y=1.10+Math.sin(t*1.05+3.2)*0.004;
+  PH.position.y=1.10+Math.sin(t*0.65+4.3)*0.005;MUG.rotation.y=t*0.10;
+
+  // Turtle wander
+  TURTLE.rotation.y=Math.sin(t*0.28)*0.18;TURTLE.position.x=3.2+Math.sin(t*0.22)*0.22;TURTLE.position.z=4.5+Math.cos(t*0.22)*0.14;
+
+  // RGB color cycling
+  var hue=t*0.35;
+  var r=0.5+0.5*Math.sin(hue),g=0.5+0.5*Math.sin(hue+2.09),b=0.5+0.5*Math.sin(hue+4.18);
+  [deskGlow,deskGlowR,deskGlowL].forEach(function(m){m.material.color.setRGB(r,g,b);m.material.emissive.setRGB(r,g,b);});
+  deskBL.color.setRGB(r,g,b);
+
+  renderer.render(scene,camera);
+}
+animate();
+
+window.addEventListener('resize',function(){camera.aspect=window.innerWidth/window.innerHeight;camera.updateProjectionMatrix();renderer.setSize(window.innerWidth,window.innerHeight);});
+
+var lmsgs=['Booting...','Loading room...','Placing objects...','Calibrating RGB...','Ready.'];
+var prog=0,lfEl=document.getElementById('lf'),lmEl=document.getElementById('lm');
+var iv=setInterval(function(){prog+=20;lfEl.style.width=prog+'%';lmEl.textContent=lmsgs[Math.floor(prog/20)-1]||'Ready.';if(prog>=100){clearInterval(iv);setTimeout(function(){document.getElementById('loader').classList.add('gone');},500);}},320);
+
+}());
+</script>
+</body>
+</html>
